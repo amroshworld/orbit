@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit</title>
+<meta name="description" content="Floating shortcuts for macOS. Your most-used keys as glass circles over every app. $0.99, one time.">
+<meta property="og:title" content="Orbit">
+<meta property="og:description" content="Floating shortcuts for macOS. $0.99, one time.">
+<meta property="og:image" content="assets/dock.png">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<style>
+  :root {
+    --bg: #050505;
+    --fg: #f2f2f2;
+    --muted: #8a8a8a;
+    --faint: #4d4d4d;
+    --line: #151515;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+
+  /* ---------- hero ---------- */
+
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    padding: 80px 24px;
+  }
+
+  .hero-inner { position: relative; z-index: 2; text-align: center; will-change: transform; }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(88px, 20vw, 300px);
+    line-height: 0.86;
+    letter-spacing: -0.055em;
+    font-weight: 620;
+  }
+
+  .tagline {
+    margin: 26px 0 0;
+    color: var(--muted);
+    font-size: clamp(13px, 1.4vw, 15px);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .layer {
+    position: absolute;
+    z-index: 1;
+    will-change: transform;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .layer-dock {
+    width: clamp(80px, 8vw, 120px);
+    right: 9vw;
+    top: 20%;
+    opacity: 0.95;
+    filter: drop-shadow(0 30px 50px rgba(0, 0, 0, 0.6));
+  }
+
+  .layer-editor {
+    width: clamp(120px, 13vw, 190px);
+    left: 7vw;
+    bottom: 14%;
+    opacity: 0.9;
+    border-radius: 8px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+  }
+
+  .glow {
+    position: absolute;
+    z-index: 0;
+    width: 70vw;
+    height: 70vw;
+    max-width: 900px;
+    max-height: 900px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, rgba(120, 130, 255, 0.12), transparent 70%);
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 34px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--faint);
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    z-index: 2;
+  }
+
+  /* ---------- sections ---------- */
+
+  section { padding: 130px 24px; }
+
+  .inner { max-width: 960px; margin: 0 auto; }
+
+  section + section { border-top: 1px solid var(--line); }
+
+  .index {
+    display: block;
+    color: var(--faint);
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    margin-bottom: 54px;
+  }
+
+  h2 {
+    margin: 0 0 34px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .big {
+    margin: 0;
+    font-size: clamp(26px, 3.6vw, 46px);
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+    font-weight: 500;
+    max-width: 22em;
+  }
+
+  .big em { font-style: normal; color: var(--muted); }
+
+  .points {
+    list-style: none;
+    margin: 64px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .points li {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .points li span:last-child { color: var(--faint); }
+
+  /* images */
+
+  .images { position: relative; overflow: hidden; }
+
+  .image-stack { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: start; }
+
+  figure { margin: 0; }
+
+  figure img {
+    width: 100%;
+    border: 1px solid var(--line);
+    background: #0a0a0a;
+  }
+
+  figcaption {
+    margin-top: 12px;
+    color: var(--faint);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+  }
+
+  .ghost-word {
+    position: absolute;
+    right: -3vw;
+    top: 8%;
+    font-size: clamp(120px, 24vw, 340px);
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    color: transparent;
+    -webkit-text-stroke: 1px #161616;
+    pointer-events: none;
+    user-select: none;
+    will-change: transform;
+    z-index: 0;
+  }
+
+  .images .inner { position: relative; z-index: 1; }
+
+  /* download */
+
+  .download-link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 22px;
+    font-size: clamp(30px, 5vw, 64px);
+    letter-spacing: -0.03em;
+    font-weight: 520;
+    border-bottom: 1px solid #2a2a2a;
+    padding-bottom: 14px;
+    transition: border-color 0.2s ease, opacity 0.2s ease;
+  }
+
+  .download-link:hover { border-color: #fff; }
+
+  .download-link span { color: var(--muted); font-size: 0.62em; }
+
+  .note {
+    margin: 26px 0 0;
+    color: #737373;
+    font-size: 13px;
+    line-height: 1.7;
+    max-width: 46em;
+  }
+
+  /* price */
+
+  .price-big {
+    margin: 0;
+    font-size: clamp(96px, 19vw, 280px);
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+    font-weight: 600;
+  }
+
+  .price-note {
+    margin: 30px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* footer */
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 38px 24px 50px;
+    color: var(--faint);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+
+  .foot-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 30px;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .foot-inner a:hover { color: var(--fg); }
+
+  @media (max-width: 720px) {
+    .layer-editor { display: none; }
+    .layer-dock { right: 4vw; top: 12%; width: 64px; }
+    section { padding: 92px 20px; }
+    .scroll-hint { display: none; }
+    .image-stack { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    [data-speed] { transform: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<main>
+
+  <section class="hero" id="top">
+    <div class="glow" data-speed="-0.22" aria-hidden="true"></div>
+    <img class="layer layer-dock" data-speed="-0.12" src="assets/dock.png" alt="Orbit floating dock" width="320">
+    <img class="layer layer-editor" data-speed="0.1" src="assets/editor.png" alt="Orbit shortcut editor" width="400">
+    <div class="hero-inner" data-speed="-0.05">
+      <h1>Orbit</h1>
+      <p class="tagline">Floating shortcuts for macOS</p>
+    </div>
+    <p class="scroll-hint">Scroll</p>
+  </section>
+
+  <section class="app" id="app">
+    <div class="inner">
+      <span class="index">01</span>
+      <h2>The app</h2>
+      <p class="big">
+        Your most-used keys, as glass circles floating over every app.
+        Tap one and the shortcut lands in whatever app is in front of you.
+        <em>No chord memorizing. No reaching for the keyboard.</em>
+      </p>
+      <ul class="points">
+        <li><span>Any key, any chord</span><span>⌘ ⌥ ⌃ ⇧ · Fn · Caps Lock</span></li>
+        <li><span>Tap · Hold · Repeat</span><span>three behaviors per circle</span></li>
+        <li><span>Works without an Fn key</span><span>virtual Fn built in</span></li>
+        <li><span>Never steals focus</span><span>non-activating panel</span></li>
+        <li><span>Private by design</span><span>no network · no account</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="images" id="images">
+    <div class="ghost-word" data-speed="0.08" aria-hidden="true">ORBIT</div>
+    <div class="inner">
+      <span class="index">02</span>
+      <h2>Images</h2>
+      <div class="image-stack">
+        <figure>
+          <img src="assets/dock-over-apps.jpg" alt="Orbit floating over a desktop" width="520" height="640">
+          <figcaption>The dock, over any app.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/editor.png" alt="Orbit shortcut editor" width="400">
+          <figcaption>Every shortcut, editable.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="download" id="download">
+    <div class="inner">
+      <span class="index">03</span>
+      <h2>Download</h2>
+      <a class="download-link" href="download/Orbit.dmg" download>Orbit for macOS <span>↓</span></a>
+      <p class="note">
+        macOS 13 Ventura or newer. First launch: right-click Orbit in Applications → Open.
+        This build is signed locally, not notarized yet, so macOS asks once.
+        Accessibility permission is required for Orbit to type into other apps.
+      </p>
+    </div>
+  </section>
+
+  <section class="price" id="price">
+    <div class="inner">
+      <span class="index">04</span>
+      <h2>Price</h2>
+      <p class="price-big">$0.99</p>
+      <p class="price-note">one time · no subscription · no account</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="foot-inner">
+    <span>© 2026 Orbit</span>
+    <span>Made for macOS</span>
+    <a href="https://github.com/amroshworld" target="_blank" rel="noreferrer">GitHub</a>
+  </div>
+</footer>
+
+<script>
+  // Scroll parallax: each [data-speed] layer moves at its own rate.
+  // Positive speeds drift down, negative speeds drift up.
+  (() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduce.matches) return;
+
+    const layers = [...document.querySelectorAll("[data-speed]")].map((el) => ({
+      el,
+      speed: parseFloat(el.dataset.speed) || 0,
+    }));
+
+    let ticking = false;
+
+    const update = () => {
+      const y = window.scrollY;
+      for (const { el, speed } of layers) {
+        el.style.transform = `translate3d(0, ${(y * speed).toFixed(2)}px, 0)`;
+      }
+      ticking = false;
+    };
+
+    window.addEventListener("scroll", () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    }, { passive: true });
+
+    update();
+  })();
+</script>
+</body>
+</html>
